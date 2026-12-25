@@ -28,7 +28,7 @@
 
 - **High-Density 3-Column Layout:** A minimalist sidebar navigation, an expansive `lightweight-charts` rendering canvas, and a real-time streaming intelligence feed.
 - **Global Command Palette (`Ctrl + K`):** Instantly pivot the terminal’s active asset tracking by invoking the dark-mode ticker search modal anywhere in the workspace.
-- **Live AI Intelligence Feed:** Automates scraping and deduplication of global financial RSS feeds, deploying Gemini 1.5 Pro to rigorously evaluate macroeconomic impact, outputting strict Zod-validated `bullish` or `bearish` asset targets.
+- **Live AI Intelligence Feed:** Automates scraping and deduplication of global financial RSS feeds, deploying Gemini 2.5 Flash to rigorously evaluate macroeconomic impact, outputting strict Zod-validated `bullish` or `bearish` asset targets.
 - **Timeline Event Markers:** Historically significant financial events are extracted from the vector database and geometrically mapped directly onto the timeline of the targeted candlestick series.
 - **Quantitative Engine (GBM):** Forecasts probability bounds (1σ confidence intervals) utilizing historical Volatility and AI-Sentiment augmented Drift bias.
 
@@ -43,7 +43,7 @@ The system runs on a highly decoupled service layer architecture:
 ## 🚀 Getting Started
 
 ### Prerequisites
-- Node.js `v18+`
+- Node.js `20.9+` (required by Next.js 16)
 - A [Supabase](https://supabase.com/) Project
 - A [Google Gemini](https://ai.google.dev/) API Key
 
@@ -60,16 +60,12 @@ The system runs on a highly decoupled service layer architecture:
    npm install
    ```
 
-3. **Environment Setup:**
-   Create a `.env.local` file in the root directory:
-   ```env
-   NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-   GEMINI_API_KEY=your_gemini_api_key
-   ```
+3. **Configure the environment:** Copy [`env.local.example`](./env.local.example) to `.env.local` and fill in the Supabase and Gemini values. `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, and `CRON_SECRET` belong on the server only; never add `NEXT_PUBLIC_` to their names or commit `.env.local`.
 
-4. **Launch the Terminal:**
+4. **Initialize a development database:** In the Supabase SQL Editor for a fresh project, run [`schema.sql`](./schema.sql). It provisions the `events` table and read policy. The narrative feature also expects a `narratives` table, which is not created by the checked-in schema. A fresh database therefore does not have full narrative support out of the box.
+
+5. **Launch the terminal:**
    ```bash
    npm run dev
    ```
-   Navigate to `http://localhost:3000` to access the MacroPulse command center.
+   Open `http://localhost:3000`. The news feed needs ingested events; the existing ingest workflow calls `/api/cron/fetch-news` with `CRON_SECRET`. Starting the local web app alone does not populate the feed.
